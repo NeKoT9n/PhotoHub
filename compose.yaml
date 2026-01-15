@@ -1,0 +1,25 @@
+﻿services:
+  photoservice.api:
+    build:
+      context: .
+      dockerfile: PhotoService.Api/Dockerfile
+    ports:
+      - "8080:8080"
+    container_name: photo_web_api
+    depends_on:
+      - db
+    environment:
+      - ConnectionStrings__PhotoDbContext=Host=db;Port=5432;Database=PhotoDb;Username=postgres;Password=3454570145
+  db:
+    image: postgres:latest
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: PhotoDb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 3454570145
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+volumes:
+  postgres_data:
