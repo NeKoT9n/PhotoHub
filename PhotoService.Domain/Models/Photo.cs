@@ -1,14 +1,17 @@
-﻿using PhotoHub.Domain.ValueTypes;
+﻿using PhotoService.Domain.ValueTypes;
+using PhotoService.Domain.ValueTypes.Validation;
 
-namespace PhotoHub.Domain.Models
+namespace PhotoService.Domain.Models
 {
-    public class Photo(PathValue path) : Model()
+    public class Photo(GuidId id, PhotoPath photoPath, GuidId profileId) : Model<GuidId>(id)
     {
-        public PathValue Path { get; private set; } = path;
+        public GuidId ProfileId { get; private set; } = profileId;
+        public PhotoPath PhotoPath { get; private set; } = photoPath;
 
-        public static Result<Photo> Create(PathValue path)
+        public static Photo Create(PhotoPath photoPath, GuidId guidId)
         {
-            return Result<Photo>.Success(new Photo(path));
+            var id = GuidId.Create();
+            return new Photo(id, photoPath,  guidId);
         }
     }
 }

@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using PhotoHub.Domain.ValueTypes;
+using PhotoService.Domain.ValueTypes;
 using PhotoService.Infostructure.DataAccess.Entities;
 
 namespace PhotoService.Infostructure.DataAccess.Configurations;
@@ -14,6 +14,6 @@ internal class PhotoEntityConfiguration : IEntityTypeConfiguration<PhotoEntity>
 
         builder
             .Property(x => x.Path)
-            .HasMaxLength(PathValue.MAX_LENGTH);
+            .HasMaxLength(PhotoPath.MAX_LENGTH);
     }
 }

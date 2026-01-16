@@ -1,9 +1,7 @@
-﻿namespace PhotoHub.Domain.Models
+﻿namespace PhotoService.Domain.Models
 {
-    public abstract class Model
+    public abstract class Model<T>(T id)
     {
-        public Guid Id { get; }
-        protected Model()
-            => Id = Guid.NewGuid();
+        public T Id { get; } = id;
     }
 }

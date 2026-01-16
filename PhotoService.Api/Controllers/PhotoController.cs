@@ -1,31 +1,46 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using PhotoHub.Domain.Models;
-using PhotoService.Api.Dto.Requests;
-using PhotoService.Infostructure.DataAccess.Repositories;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
+using PhotoService.Api.Dto.Responses;
+using PhotoService.Api.Extensions;
+using PhotoService.Application.Abstractions;
+using PhotoService.Application.Photos.Requests;
+
 
 namespace PhotoService.Api.Controllers;
 
 [ApiController]
 [Route("/photos")]
-public class PhotoController(PhotoRepository photoRepository) : Controller
+public class PhotoController(IPhotoService photoService, IValidator<CreatePhotoRequest> photoValidator) : Controller
 {
     [HttpGet]
-    public async Task<ActionResult<List<Photo>>> GetPhotosAsync()
+    public async Task<ActionResult<List<PhotoResponse>>> GetPhotosAsync()
     {
-        var photos = await photoRepository.GetAll();
+        var photos = await photoService.GetAll();
         
-        return Ok(photos);
+        var response = photos.Select(p => new PhotoResponse(p.ProfileId.Value, p.PhotoPath.Value));
+        
+        return Ok(response);
     }
 
     [HttpPost("new")]
-    public async Task<ActionResult> AddPhotoAsync([FromBody] AddPhotoRequest request)
+    public async Task<ActionResult> AddPhotoAsync([FromBody] CreatePhotoRequest request)
     {
+        var validationResult = await photoValidator.ValidateAsync(request);
+
+        if (!validationResult.IsValid)
+            return validationResult.ToValidationErrorResponse();
+        
+        await photoService.Create(request);
         return Ok();
     }
     
     [HttpGet("{profileId:guid}")]
-    public async Task<ActionResult> GetPhotosByProfileIdAsync(Guid profileId)
+    public async Task<ActionResult<IEnumerable<PhotoResponse>>> GetPhotosByProfileIdAsync(Guid profileId)
     {
-        return Ok();
+        var photos = await photoService.GetByProfileId(profileId);
+
+        var response = photos.Select(p => new PhotoResponse(p.ProfileId.Value, p.PhotoPath.Value));
+        
+        return Ok(response);
     }
 }

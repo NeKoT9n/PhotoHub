@@ -1,5 +1,5 @@
-﻿using PhotoHub.Domain.Models;
-using PhotoHub.Domain.ValueTypes;
+﻿using PhotoService.Domain.Models;
+using PhotoService.Domain.ValueTypes;
 using PhotoService.Infostructure.DataAccess.Entities;
 
 namespace PhotoService.Infostructure.Mappers
@@ -9,7 +9,9 @@ namespace PhotoService.Infostructure.Mappers
         public static Photo ToDomain(PhotoEntity entity)
         {
             return new Photo(
-                PathValue.Create(entity.Path)
+                GuidId.Create(entity.Id),
+                PhotoPath.Create(entity.Path),
+                GuidId.Create(entity.ProfileId)
                 );
         }
 
@@ -17,8 +19,9 @@ namespace PhotoService.Infostructure.Mappers
         {
             return new PhotoEntity()
             {
-                Id = model.Id,
-                Path = model.Path.Value,
+                Id = model.Id.Value,
+                ProfileId = model.ProfileId.Value,
+                Path = model.PhotoPath.Value,
             };
         }
     }

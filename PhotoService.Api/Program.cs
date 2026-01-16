@@ -5,6 +5,8 @@ var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
 var configuration = builder.Configuration;
 
+services.RegisterValidators();
+
 services.AddControllers();
 
 services.RegisterServices();    

@@ -1,16 +1,15 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PhotoHub.Domain.Models;
+using PhotoService.Domain.Abstractions;
+using PhotoService.Domain.Models;
 using PhotoService.Infostructure.Mappers;
 
 namespace PhotoService.Infostructure.DataAccess.Repositories
 {
-    public class PhotoRepository(PhotoDbContext photoDbContext)
+    public class PhotoRepository(PhotoDbContext photoDbContext) : IPhotoRepository
     {
-        private readonly PhotoDbContext _context = photoDbContext;
-
         public async Task<IReadOnlyCollection<Photo>> GetAll()
         {
-            var entities = await _context.Photos
+            var entities = await photoDbContext.Photos
                 .AsNoTracking()
                 .ToListAsync();
 
@@ -23,11 +22,21 @@ namespace PhotoService.Infostructure.DataAccess.Repositories
         {
             var entity = PhotoMapper.ToEntity(photo);
 
-            await _context.Photos.AddAsync(entity);
+            await photoDbContext.Photos.AddAsync(entity);
             await SaveChanges();
+        }
+        
+        public async Task<IReadOnlyCollection<Photo>> GetAllByProfileId(Guid profileId)
+        {
+            var photos = await photoDbContext.Photos 
+                .AsNoTracking()
+                .Where(p => p.ProfileId == profileId)
+                .ToListAsync();
+
+            return photos.Select(PhotoMapper.ToDomain).ToList();
         }
 
         private async Task SaveChanges()
-           => await _context.SaveChangesAsync();
+            => await photoDbContext.SaveChangesAsync();
     }
 }
